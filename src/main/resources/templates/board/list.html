@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게시판 목록 (검색 & 페이징 하드코딩)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+  <h2 class="mb-4">게시판 목록</h2>
+
+  <!-- 게시글 정보 표시 -->
+  <div class="mb-3">
+    <span class="me-3">총 게시글: <strong th:text="${totalCount}">X</strong></span> <!-- 총 게시글 수 -->
+    <span class="me-3">현재 페이지: <strong th:text="${page}">X</strong></span> <!-- 현재 페이지 -->
+    <span>한 페이지당 게시글: <strong th:text="${size}">X</strong></span> <!-- 페이지당 게시글 수 -->
+  </div>
+
+  <!-- 검색 폼 -->
+  <form th:action="@{/board/list}" method="get" class="row g-3 mb-4">
+    <div class="col-auto">
+      <select name="searchType" class="form-select">
+        <option th:each="type : ${types}"
+                th:value="${type.name()}"
+                th:text="${type.label}"
+                th:selected="${type.name() == searchType?.name()}">
+        </option>
+      </select>
+    </div>
+    <div class="col-auto">
+      <input type="text" name="keyword" class="form-control" placeholder="검색어" th:value="${keyword}">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary mb-3">검색</button>
+    </div>
+  </form>
+
+  <!-- 게시판 테이블 -->
+  <table class="table table-striped">
+    <thead class="table-dark">
+    <tr>
+      <th scope="col">번호</th>
+      <th scope="col">제목</th>
+      <th scope="col">작성자</th>
+      <th scope="col">작성일</th>
+      <th scope="col">조회수</th>
+      <th scope="col">댓글</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- 하드코딩 게시글 예시 -->
+    <tr th:each="board : ${boardList}">
+      <td th:text="${board.id}">1</td>
+      <td>
+        <span th:if="${board.notice == 'Y'}" class="badge bg-warning text-dark">공지</span>
+        <span th:if="${board.secret == 'Y'}" class="badge bg-secondary">비밀</span>
+        <a href="#" th:href="@{/board/view/{boardId}(boardId=${board.id})}" th:text="${board.boardTitle}">게시글 제목</a>
+        <img th:if="${board.fileAttached == 1}"
+             th:src="@{https://e7.pngegg.com/pngimages/261/67/png-clipart-computer-icons-scalable-graphics-email-attachment-icon-design-attachment-ico-text-logo.png}"
+             alt="첨부파일"
+             style="width:16px; height:16px; margin-left:4px;">
+      </td>
+      <td th:text="${board.boardWriter}">홍길동</td>
+      <td th:text="${#temporals.format(board.createdAt, 'yyyy-MM-dd HH:mm')}">2025-10-04 12:00</td>
+      <td th:text="${board.boardHits}">120</td>
+      <td th:text="${board.replyCount}">5</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <!-- 페이지네이션 ( page = 1 기준) -->
+  <nav th:if="${totalCount > 0}">
+    <ul class="pagination justify-content-center">
+      <!-- 이전 버튼 -->
+      <li class="page-item " th:classappend="${page == 1} ? 'disabled'">
+        <a class="page-link" th:href="@{/board/list(page=${page - 1}, size=${size}, searchType=${searchType}, keyword=${keyword})}">Previous</a>
+      </li>
+
+      <!-- 페이지 번호 -->
+      <li th:each="p : ${#numbers.sequence(1, (totalCount + size - 1) / size)}"
+          class="page-item"
+          th:classappend="${p == page} ? 'active'">
+        <a class="page-link"
+           th:href="@{/board/list(page=${p}, size=${size}, searchType=${searchType}, keyword=${keyword})}"
+           th:text="${p}">1</a>
+      </li>
+
+      <!-- 다음 버튼 -->
+      <li class="page-item"
+          th:classappend="${page >= (totalCount + size - 1) / size} ? 'disabled'">
+        <a class="page-link" th:href="@{/board/list(page=${page + 1}, size=${size}, searchType=${searchType}, keyword=${keyword})}">Next</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 글쓰기 버튼 -->
+  <div class="mt-3 text-end">
+    <a class="btn btn-success" th:href="@{/board/save}">글쓰기</a>
+    <a class="btn btn-success" th:href="@{/}">홈으로</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

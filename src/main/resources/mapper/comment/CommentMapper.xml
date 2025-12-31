@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="myweb.ssm.board.mapper.CommentMapper">
+
+    <!-- 공통 SELECT 컬럼 -->
+    <sql id="commentColumns">
+        id, boardId, parentCommentId, commentWriter, commentContents, createdAt, updateAt, adhocItm1, adhocItm2, adhocItm3
+    </sql>
+
+    <!--<select id="selectBoardFile" resultType="myweb.ssm.board.domain.BoardFile" parameterType="myweb.ssm.board.domain.BoardFile">
+        select
+        <include refid="boardFileColumns"/>
+        from
+        board_file_table
+        where
+        id = #{id}
+    </select>-->
+
+    <select id="selectBoardComments" resultType="myweb.ssm.board.domain.Comment" parameterType="myweb.ssm.board.domain.Comment">
+        select
+        <include refid="commentColumns"/>
+        from
+        comment_table
+        where
+        boardId = #{boardId}
+        order by createdAt DESC
+    </select>
+
+    <insert id="insertComment" parameterType="myweb.ssm.board.domain.Comment"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO comment_table
+        (boardId, parentCommentId, commentWriter, commentContents,
+         createdAt, updateAt, adhocItm1, adhocItm2, adhocItm3)
+        VALUES
+            (#{boardId},#{parentCommentId},#{commentWriter},#{commentContents},
+             #{createdAt},#{updateAt},#{adhocItm1},#{adhocItm2},#{adhocItm3})
+    </insert>
+
+</mapper>

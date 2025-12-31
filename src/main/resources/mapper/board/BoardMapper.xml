@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="myweb.ssm.board.mapper.BoardMapper">
+
+    <!-- 공통 SELECT 컬럼 -->
+    <sql id="boardColumns">
+        id,
+        boardTitle,
+        boardWriter,
+        boardPass,
+        boardContents,
+        boardHits,
+        fileAttached,
+        replyCount,
+        notice,
+        secret,
+        useYn,
+        delYn,
+        adhocItm1,
+        adhocItm2,
+        adhocItm3,
+        createdAt,
+        updateAt
+    </sql>
+
+    <select id="selectAll" resultType="myweb.ssm.board.domain.Board" parameterType="myweb.ssm.board.dto.BoardSearchDTO">
+        select
+        b.id,
+        b.boardTitle,
+        b.boardWriter,
+        b.boardPass,
+        b.boardContents,
+        b.boardHits,
+        b.fileAttached,
+        b.notice,
+        b.secret,
+        b.useYn,
+        b.delYn,
+        b.adhocItm1,
+        b.adhocItm2,
+        b.adhocItm3,
+        b.createdAt,
+        b.updateAt,
+        COUNT(c.id) AS replyCount
+        from
+            board_table b
+            left join comment_table c on b.id = c.boardId
+        where
+/*            notice = 'N' and
+            secret = 'N' and*/
+            b.useYn = 'Y' and
+            b.delYn = 'N'
+        <if test="keyword != null and keyword != ''">
+            <choose>
+                <when test="searchType.name() == 'TITLE'">
+                    and b.boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'CONTENT'">
+                    and b.boardContents LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'WRITER'">
+                    and b.boardWriter LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <otherwise>
+                    and (b.boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                        or b.boardContents LIKE CONCAT('%', #{keyword}, '%')
+                        or b.boardWriter LIKE CONCAT('%', #{keyword}, '%'))
+                </otherwise>
+            </choose>
+        </if>
+        group by b.id
+        order by b.notice DESC, ${sortBy} ${sortDir}
+        limit #{size} offset #{offset}
+    </select>
+
+    <select id="selectCountAll" resultType="int">
+        select
+            count(*)
+        from
+            board_table
+        where
+            useYn = 'Y' and
+            delYn = 'N'
+        <if test="keyword != null and keyword != ''">
+            <choose>
+                <when test="searchType.name() == 'TITLE'">
+                    and boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'CONTENT'">
+                    and boardContents LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'WRITER'">
+                    and boardWriter LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <otherwise>
+                    and (boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                    or boardContents LIKE CONCAT('%', #{keyword}, '%')
+                    or boardWriter LIKE CONCAT('%', #{keyword}, '%'))
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+    <select id="selectOne" resultType="myweb.ssm.board.domain.Board" parameterType="myweb.ssm.board.dto.BoardDTO">
+        select
+        <include refid="boardColumns"/>
+        from
+        board_table
+        where
+        id = #{id}
+    </select>
+
+    <insert id="insertBoard" parameterType="myweb.ssm.board.dto.BoardDTO"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO board_table
+        (boardTitle,boardWriter,boardPass,boardContents,boardHits,fileAttached,replyCount,
+         notice,secret,useYn,delYn,adhocItm1,adhocItm2,adhocItm3,createdAt,updateAt)
+        VALUES
+            (#{boardTitle},#{boardWriter},#{boardPass},#{boardContents},#{boardHits},#{fileAttached},#{replyCount},
+             #{notice},#{secret},#{useYn},#{delYn},#{adhocItm1},#{adhocItm2},#{adhocItm3},CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="updateHits" parameterType="myweb.ssm.board.domain.Board">
+        UPDATE
+            board_table
+        SET boardHits = boardHits + 1
+        WHERE id = #{id}
+    </update>
+
+</mapper>

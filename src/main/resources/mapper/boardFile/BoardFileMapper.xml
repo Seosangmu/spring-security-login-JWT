@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="myweb.ssm.board.mapper.BoardFileMapper">
+
+    <!-- 공통 SELECT 컬럼 -->
+    <sql id="boardFileColumns">
+        id, originalFileName, storedFileName, boardId, adhocItm1, adhocItm2, adhocItm3
+    </sql>
+
+    <select id="selectBoardFile" resultType="myweb.ssm.board.domain.BoardFile" parameterType="myweb.ssm.board.domain.BoardFile">
+        select
+        <include refid="boardFileColumns"/>
+        from
+        board_file_table
+        where
+        id = #{id}
+    </select>
+
+    <select id="selectBoardFiles" resultType="myweb.ssm.board.domain.BoardFile" parameterType="myweb.ssm.board.domain.BoardFile">
+        select
+        <include refid="boardFileColumns"/>
+        from
+        board_file_table
+        where
+        boardId = #{boardId}
+    </select>
+
+    <insert id="insertBoardFile" parameterType="myweb.ssm.board.dto.BoardFileDTO"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO board_file_table
+        (originalFileName, storedFileName, boardId, adhocItm1, adhocItm2, adhocItm3)
+        VALUES
+            (#{originalFileName},#{storedFileName},#{boardId},#{adhocItm1},#{adhocItm2},#{adhocItm3})
+    </insert>
+
+</mapper>

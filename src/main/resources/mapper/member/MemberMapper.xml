@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="myweb.ssm.member.mapper.MemberMapper">
+
+    <!-- 공통 SELECT 컬럼 -->
+    <sql id="memberColumns">
+      
+    </sql>
+
+<!--    <select id="selectAll" resultType="myweb.ssm.member.domain.Member" parameterType="myweb.ssm.member.dto.MemberDTO">
+        select
+        b.id,
+        b.boardTitle,
+        b.boardWriter,
+        b.boardPass,
+        b.boardContents,
+        b.boardHits,
+        b.fileAttached,
+        b.notice,
+        b.secret,
+        b.useYn,
+        b.delYn,
+        b.adhocItm1,
+        b.adhocItm2,
+        b.adhocItm3,
+        b.createdAt,
+        b.updateAt,
+        COUNT(c.id) AS replyCount
+        from
+        board_table b
+        left join comment_table c on b.id = c.boardId
+        where
+        /*            notice = 'N' and
+        secret = 'N' and*/
+        b.useYn = 'Y' and
+        b.delYn = 'N'
+        <if test="keyword != null and keyword != ''">
+            <choose>
+                <when test="searchType.name() == 'TITLE'">
+                    and b.boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'CONTENT'">
+                    and b.boardContents LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'WRITER'">
+                    and b.boardWriter LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <otherwise>
+                    and (b.boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                    or b.boardContents LIKE CONCAT('%', #{keyword}, '%')
+                    or b.boardWriter LIKE CONCAT('%', #{keyword}, '%'))
+                </otherwise>
+            </choose>
+        </if>
+        group by b.id
+        order by b.notice DESC, ${sortBy} ${sortDir}
+        limit #{size} offset #{offset}
+    </select>-->
+
+<!--    <select id="selectCountAll" resultType="int">
+        select
+        count(*)
+        from
+        board_table
+        where
+        useYn = 'Y' and
+        delYn = 'N'
+        <if test="keyword != null and keyword != ''">
+            <choose>
+                <when test="searchType.name() == 'TITLE'">
+                    and boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'CONTENT'">
+                    and boardContents LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <when test="searchType.name() == 'WRITER'">
+                    and boardWriter LIKE CONCAT('%', #{keyword}, '%')
+                </when>
+                <otherwise>
+                    and (boardTitle LIKE CONCAT('%', #{keyword}, '%')
+                    or boardContents LIKE CONCAT('%', #{keyword}, '%')
+                    or boardWriter LIKE CONCAT('%', #{keyword}, '%'))
+                </otherwise>
+            </choose>
+        </if>
+    </select>-->
+
+<!--    <select id="selectOne" resultType="myweb.ssm.board.domain.Board" parameterType="myweb.ssm.board.dto.BoardDTO">
+        select
+        <include refid="memberColumns"/>
+        from
+        board_table
+        where
+        id = #{id}
+    </select>-->
+
+    <insert id="insertMember" parameterType="myweb.ssm.member.dto.MemberDTO"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO member_table
+        (userId, password, postcode, address, detailAddress, phone, provider,
+         providerId, createdAt, adhocItm1, adhocItm2, adhocItm3, phoneVerified)
+        VALUES
+            (#{userId},#{password},#{postcode},#{address},#{detailAddress},#{phone},#{provider},
+             #{providerId},CURRENT_TIMESTAMP,#{adhocItm1},#{adhocItm2},#{adhocItm3},#{phoneVerified})
+    </insert>
+
+    <select id="existsByUsername" resultType="boolean">
+        select count(*) > 0
+        from member_table
+        where userId = #{userId}
+    </select>
+
+</mapper>
